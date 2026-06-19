@@ -1,0 +1,1007 @@
+<!DOCTYPE html>  
+<html lang="ru">  
+<head>  
+    <meta charset="UTF-8">  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">  
+    <meta name="apple-mobile-web-app-capable" content="yes">  
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">  
+    <meta name="apple-mobile-web-app-title" content="ИМПУЛЬС">  
+    <title>ИМПУЛЬС AI — v3.0</title>  
+    <style>  
+        *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}  
+        :root{--bg:#08080f;--glass-1:rgba(255,255,255,0.02);--glass-2:rgba(255,255,255,0.05);--glass-3:rgba(255,255,255,0.1);--glass-4:rgba(255,255,255,0.15);--glass-border:rgba(255,255,255,0.06);--glass-border-strong:rgba(255,255,255,0.12);--text:#f0f0fa;--text-secondary:rgba(255,255,255,0.7);--text-muted:rgba(255,255,255,0.3);--accent:#7c6eff;--accent-glow:rgba(124,110,255,0.3);--accent-bg:rgba(124,110,255,0.1);--green:#34d399;--green-bg:rgba(52,211,153,0.1);--red:#f87171;--yellow:#fbbf24;--radius-lg:18px;--radius-md:14px;--radius-sm:10px;--shadow-glass:0 8px 60px rgba(0,0,0,0.5);--blur-glass:60px;--spring:cubic-bezier(0.34,1.56,0.64,1)}  
+        .theme-white{--bg:#f0f0f6;--glass-1:rgba(255,255,255,0.4);--glass-2:rgba(255,255,255,0.55);--glass-3:rgba(255,255,255,0.7);--glass-border:rgba(0,0,0,0.05);--text:#1a1a2e;--text-secondary:rgba(0,0,0,0.6);--text-muted:rgba(0,0,0,0.25);--shadow-glass:0 8px 60px rgba(0,0,0,0.08)}  
+        body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding-bottom:100px;transition:background 0.6s ease;-webkit-font-smoothing:antialiased;overflow-x:hidden}  
+        .glass-liquid{position:relative;background:var(--glass-2);backdrop-filter:blur(var(--blur-glass));-webkit-backdrop-filter:blur(var(--blur-glass));border:1px solid var(--glass-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-glass);overflow:hidden;transition:all 0.5s var(--spring);padding:16px 18px;margin-bottom:12px}  
+        .glass-liquid::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(124,110,255,0.08)0%,transparent 60%);pointer-events:none;border-radius:inherit;animation:shimmer 8s ease-in-out infinite}  
+        @keyframes shimmer{0%,100%{transform:translateX(-10%) scale(1)}50%{transform:translateX(10%) scale(1.05)}}  
+        .glass-liquid::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 0%,rgba(255,255,255,0.03)30%,rgba(255,255,255,0.08)50%,rgba(255,255,255,0.03)70%,transparent 100%);pointer-events:none;border-radius:inherit;animation:sweep 12s ease-in-out infinite}  
+        @keyframes sweep{0%{transform:translateX(-100%) rotate(10deg)}100%{transform:translateX(100%) rotate(10deg)}}  
+        .header{padding:50px 16px 16px;background:var(--glass-2);backdrop-filter:blur(50px);-webkit-backdrop-filter:blur(50px);border-bottom:1px solid var(--glass-border);position:sticky;top:0;z-index:100}  
+        .logo{font-family:'Courier New',Courier,monospace;font-size:10px;color:var(--text-muted);letter-spacing:4px;text-transform:uppercase}  
+        .logo span{color:var(--accent)}  
+        .title{font-size:24px;font-weight:700;letter-spacing:-0.5px;background:linear-gradient(135deg,var(--text)30%,var(--accent)100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}  
+        .title-ai{font-size:10px;color:#fff;background:linear-gradient(135deg,var(--accent),#a78bfa);padding:4px 14px;border-radius:20px;font-weight:600;box-shadow:0 0 30px var(--accent-glow);display:inline-block;margin-left:8px}  
+        .acc-bar{display:flex;align-items:center;gap:16px;margin-top:12px}  
+        .acc-num{font-family:'Courier New',Courier,monospace;font-size:30px;font-weight:700;color:var(--text-muted);transition:all 0.5s ease}  
+        .acc-num.high{color:var(--green)}  
+        .acc-num.medium{color:var(--yellow)}  
+        .acc-num.low{color:var(--red)}  
+        .acc-label{font-size:10px;color:var(--text-secondary);letter-spacing:1.5px;text-transform:uppercase}  
+        .acc-sub{font-size:10px;color:var(--text-muted)}  
+        .tabs-glass{display:flex;gap:4px;padding:6px 8px;background:var(--glass-2);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);border-bottom:1px solid var(--glass-border);position:sticky;top:0;z-index:90;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}  
+        .tabs-glass::-webkit-scrollbar{display:none}  
+        .tab-glass{flex:1;min-width:44px;padding:8px 4px;text-align:center;font-size:9px;font-weight:600;color:var(--text-secondary);cursor:pointer;border-radius:var(--radius-sm);transition:all 0.4s var(--spring);white-space:nowrap;background:transparent;border:none;position:relative;-webkit-touch-callout:none}  
+        .tab-glass .icon{display:block;font-size:16px;margin-bottom:2px}  
+        .tab-glass.active{background:var(--glass-3);color:var(--accent);border:1px solid var(--glass-border-strong);box-shadow:0 0 30px var(--accent-glow)}  
+        .tab-glass.active::after{content:'';position:absolute;bottom:-1px;left:25%;right:25%;height:2px;background:var(--accent);border-radius:2px;box-shadow:0 0 20px var(--accent-glow)}  
+        .page{display:none;padding:12px;max-width:600px;margin:0 auto}  
+        .page.active{display:block;animation:fadeIn 0.4s var(--spring)}  
+        @keyframes fadeIn{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:translateY(0)}}  
+        .inp-glass{width:100%;background:var(--glass-1);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text);font-family:'Courier New',Courier,monospace;font-size:14px;outline:none;transition:all 0.3s ease;-webkit-appearance:none;appearance:none}  
+        .inp-glass:focus{border-color:var(--accent);box-shadow:0 0 30px var(--accent-glow);background:var(--glass-2)}  
+        .inp-glass::placeholder{color:var(--text-muted);font-size:12px}  
+        .inp-select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(255,255,255,0.3)' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px;cursor:pointer}  
+        .label{font-size:10px;color:var(--text-secondary);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;display:block}  
+        .field{margin-bottom:10px}  
+        .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}  
+        .q-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}  
+        .q-block{background:var(--glass-1);border:1px solid var(--glass-border);border-radius:var(--radius-sm);padding:10px 12px}  
+        .q-label{font-size:9px;color:var(--text-muted);letter-spacing:1px;margin-bottom:6px}  
+        .q-inputs{display:flex;gap:6px}  
+        .q-inp{flex:1;background:var(--glass-1);border:1px solid var(--glass-border);border-radius:8px;padding:8px 6px;color:var(--text);font-family:'Courier New',Courier,monospace;font-size:14px;text-align:center;outline:none;min-width:0;-webkit-appearance:none;appearance:none}  
+        .q-inp:focus{border-color:var(--accent);box-shadow:0 0 20px var(--accent-glow)}  
+        .q-inp::placeholder{color:var(--text-muted);font-size:10px}  
+        .btn-glass-ios{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;background:var(--glass-3);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid var(--glass-border-strong);border-radius:var(--radius-md);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.3s var(--spring);box-shadow:0 4px 20px rgba(0,0,0,0.1);width:100%;-webkit-touch-callout:none}  
+        .btn-glass-ios:active{transform:scale(0.94);background:var(--glass-4)}  
+        .btn-glass-ios.accent{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 4px 30px var(--accent-glow)}  
+        .btn-glass-ios.accent:disabled{opacity:0.3;cursor:not-allowed;transform:none}  
+        .btn-glass-ios.success{background:var(--green);color:#08080f;border-color:var(--green);box-shadow:0 4px 30px rgba(52,211,153,0.3)}  
+        .btn-glass-ios.reject{background:rgba(248,113,113,0.2);color:var(--red);border-color:rgba(248,113,113,0.3)}  
+        .preview-glass{background:var(--glass-2);backdrop-filter:blur(50px);-webkit-backdrop-filter:blur(50px);border:1px solid var(--glass-border-strong);border-radius:var(--radius-lg);padding:16px 18px;margin:12px 0;display:none;box-shadow:var(--shadow-glass)}  
+        .preview-glass.show{display:block;animation:fadeIn 0.4s var(--spring)}  
+        .preview-total-glass{font-family:'Courier New',Courier,monospace;font-size:34px;font-weight:700;background:linear-gradient(135deg,var(--text),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}  
+        .preview-bet{padding:6px 18px;border-radius:12px;font-family:'Courier New',Courier,monospace;font-weight:700;font-size:16px}  
+        .bet-tm{background:var(--green-bg);color:var(--green);border:1px solid rgba(52,211,153,0.2)}  
+        .bet-tb{background:rgba(248,113,113,0.1);color:var(--red);border:1px solid rgba(248,113,113,0.2)}  
+        .bet-skip{background:rgba(251,191,36,0.1);color:var(--yellow);border:1px solid rgba(251,191,36,0.2)}  
+        .vars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 8px}  
+        .var-box{background:var(--glass-1);border-radius:var(--radius-sm);padding:8px 4px;text-align:center;border:1px solid var(--glass-border)}  
+        .var-val{font-family:'Courier New',Courier,monospace;font-size:13px;font-weight:700;color:var(--accent)}  
+        .var-lbl{font-size:7px;color:var(--text-muted);margin-top:2px;letter-spacing:1px}  
+        .multi-line-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--glass-border)}  
+        .multi-item{background:var(--glass-1);border-radius:var(--radius-sm);padding:10px;text-align:center;border:1px solid var(--glass-border)}  
+        .multi-item.main{border-color:var(--accent);background:var(--accent-bg)}  
+        .multi-item.skip{border-color:var(--yellow);background:rgba(251,191,36,0.05)}  
+        .multi-bet{font-family:'Courier New',Courier,monospace;font-size:14px;font-weight:700;margin:4px 0}  
+        .multi-bet.tm{color:var(--green)}  
+        .multi-bet.tb{color:var(--red)}  
+        .multi-bet.skip{color:var(--yellow)}  
+        .multi-conf{display:flex;align-items:center;justify-content:center;gap:6px;font-size:9px;color:var(--text-secondary)}  
+        .conf-dot{width:7px;height:7px;border-radius:50%;display:inline-block}  
+        .conf-dot.high{background:var(--green)}  
+        .conf-dot.medium{background:var(--yellow)}  
+        .conf-dot.low{background:var(--red)}  
+        .multi-bar-wrap{width:100%;height:3px;background:var(--glass-1);border-radius:4px;overflow:hidden;margin-top:6px}  
+        .multi-bar{height:100%;border-radius:4px;transition:width 0.8s var(--spring)}  
+        .multi-bar.high{background:var(--green)}  
+        .multi-bar.medium{background:var(--yellow)}  
+        .multi-bar.low{background:var(--red)}  
+        .ai-advisor-glass{background:var(--glass-2);backdrop-filter:blur(60px);-webkit-backdrop-filter:blur(60px);border:1px solid rgba(124,110,255,0.15);border-radius:var(--radius-lg);padding:16px 18px;margin:12px 0;display:none;box-shadow:var(--shadow-glass)}  
+        .ai-advisor-glass.show{display:block;animation:fadeIn 0.5s var(--spring)}  
+        .ai-advisor-glass .header{display:flex;align-items:center;gap:10px;margin-bottom:10px}  
+        .ai-advisor-glass .header .icon{font-size:24px}  
+        .ai-advisor-glass .header .title{font-size:14px;font-weight:600;-webkit-text-fill-color:var(--text);background:none}  
+        .ai-advisor-glass .header .status{font-size:8px;padding:2px 12px;border-radius:100px;background:var(--green-bg);color:var(--green);margin-left:auto;font-weight:600}  
+        .ai-advisor-glass .header .status.medium{background:rgba(251,191,36,0.1);color:var(--yellow)}  
+        .ai-advisor-glass .header .status.low{background:rgba(248,113,113,0.1);color:var(--red)}  
+        .ai-advisor-glass .advice{font-size:13px;line-height:1.7;color:var(--text-secondary)}  
+        .ai-advisor-glass .confidence-wrap{margin-top:12px}  
+        .ai-advisor-glass .confidence-label{display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin-bottom:4px}  
+        .ai-advisor-glass .confidence-bar{height:4px;background:var(--glass-1);border-radius:4px;overflow:hidden}  
+        .ai-advisor-glass .confidence-bar .fill{height:100%;border-radius:4px;transition:width 1s var(--spring);background:linear-gradient(90deg,var(--accent),var(--green))}  
+        .ai-advisor-glass .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}  
+        .ai-advisor-glass .tags .tag{font-size:8px;padding:3px 12px;border-radius:100px;background:var(--glass-1);color:var(--text-secondary);border:1px solid var(--glass-border)}  
+        .match-card-glass{background:var(--glass-1);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:10px}  
+        .match-nums{display:flex;gap:6px;margin:8px 0}  
+        .mnum{background:var(--glass-1);border-radius:8px;padding:6px;text-align:center;flex:1;border:1px solid var(--glass-border)}  
+        .mnum-val{font-family:'Courier New',Courier,monospace;font-size:13px;font-weight:700}  
+        .mnum-lbl{font-size:7px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px}  
+        .stats-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:12px}  
+        .stat-box{background:var(--glass-1);border-radius:var(--radius-sm);padding:12px;text-align:center;border:1px solid var(--glass-border)}  
+        .stat-val{font-family:'Courier New',Courier,monospace;font-size:20px;font-weight:700}  
+        .stat-lbl{font-size:8px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px}  
+        .theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}  
+        .theme-btn{padding:12px 8px;border-radius:var(--radius-sm);border:2px solid var(--glass-border);cursor:pointer;text-align:center;font-size:11px;font-weight:600;background:var(--glass-1);color:var(--text);transition:all 0.3s ease;-webkit-touch-callout:none}  
+        .theme-btn.active{border-color:var(--accent);box-shadow:0 0 30px var(--accent-glow)}  
+        .theme-dot{width:28px;height:28px;border-radius:50%;margin:0 auto 6px}  
+        .t-dark .theme-dot{background:linear-gradient(135deg,#08080f,#7c6eff)}  
+        .t-white .theme-dot{background:linear-gradient(135deg,#f0f0f6,#7c6eff)}  
+        .formula-display{font-family:'Courier New',Courier,monospace;font-size:12px;color:var(--accent);background:var(--glass-1);padding:12px 14px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);line-height:1.8;word-break:break-word}  
+        .dots-glass{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:6px 16px;background:var(--glass-3);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);border-radius:100px;border:1px solid var(--glass-border-strong);box-shadow:var(--shadow-glass);z-index:100}  
+        .dots-glass .dot{width:7px;height:7px;border-radius:50%;background:var(--text-muted);transition:all 0.4s var(--spring);cursor:pointer}  
+        .dots-glass .dot.active{background:var(--accent);transform:scale(1.5);box-shadow:0 0 20px var(--accent-glow)}  
+        .daily-report-item{background:var(--glass-1);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px;border:1px solid var(--glass-border)}  
+        .report-badge{font-size:8px;padding:2px 10px;border-radius:100px;margin-left:8px}  
+        .report-badge.bet{background:var(--green-bg);color:var(--green)}  
+        .report-badge.skip{background:rgba(251,191,36,0.1);color:var(--yellow)}  
+        .report-badge.pass{background:var(--glass-1);color:var(--text-muted)}  
+        @media(max-width:480px){.row2{grid-template-columns:1fr}.q-grid{grid-template-columns:1fr}.vars{grid-template-columns:repeat(2,1fr)}.multi-line-grid{grid-template-columns:1fr}.stats-grid{grid-template-columns:1fr 1fr}.preview-total-glass{font-size:28px}.title{font-size:20px}.header{padding:44px 12px 12px}.page{padding:8px}}  
+        @media(max-width:380px){.vars{grid-template-columns:1fr 1fr}.tab-glass{font-size:8px;min-width:36px;padding:6px 2px}.tab-glass .icon{font-size:14px}}  
+        ::-webkit-scrollbar{width:3px}  
+        ::-webkit-scrollbar-track{background:transparent}  
+        ::-webkit-scrollbar-thumb{background:var(--accent);border-radius:10px}  
+    </style>  
+</head>  
+<body>  
+  
+<!-- ===== ШАПКА ===== -->  
+<div class="header">  
+    <div class="logo">🏀 <span>ИМПУЛЬС</span> · AI PRO v3.0</div>  
+    <div style="display:flex;align-items:center;gap:10px;margin-top:4px;flex-wrap:wrap;">  
+        <span class="title">Формула Импульс</span>  
+        <span class="title-ai">🧠 AI</span>  
+    </div>  
+    <div class="acc-bar">  
+        <div class="acc-num" id="accNum">—</div>  
+        <div>  
+            <div class="acc-label">ТОЧНОСТЬ</div>  
+            <div class="acc-sub" id="accSub">нет данных</div>  
+        </div>  
+    </div>  
+</div>  
+  
+<!-- ===== ТАБЫ ===== -->  
+<div class="tabs-glass">  
+    <button class="tab-glass active" data-tab="input" onclick="switchTab('input')"><span class="icon">📝</span> Ввод</button>  
+    <button class="tab-glass" data-tab="history" onclick="switchTab('history')"><span class="icon">📋</span> История</button>  
+    <button class="tab-glass" data-tab="stats" onclick="switchTab('stats')"><span class="icon">📊</span> Статистика</button>  
+    <button class="tab-glass" data-tab="report" onclick="switchTab('report')"><span class="icon">📰</span> Отчёт</button>  
+    <button class="tab-glass" data-tab="settings" onclick="switchTab('settings')"><span class="icon">⚙️</span> Настройки</button>  
+</div>  
+  
+<!-- ===== СТРАНИЦА ВВОД ===== -->  
+<div class="page active" id="page-input">  
+    <div style="display:flex;gap:8px;margin-bottom:12px;">  
+        <button class="tab-glass active" data-match="0" onclick="switchMatch(0)" style="flex:1;">🏀 Матч 1</button>  
+        <button class="tab-glass" data-match="1" onclick="switchMatch(1)" style="flex:1;">🏀 Матч 2</button>  
+    </div>  
+    <!-- Матч 1 -->  
+    <div class="match-container" data-match="0">  
+        <div class="glass-liquid">  
+            <div style="display:flex;justify-content:space-between;font-size:10px;letter-spacing:2px;color:var(--text-secondary);margin-bottom:12px;">  
+                <span>Команды</span>  
+                <span style="background:var(--accent-bg);color:var(--accent);padding:2px 10px;border-radius:10px;font-size:9px;">МАТЧ 1</span>  
+            </div>  
+            <div class="row2">  
+                <div class="field"><div class="label">Команда А</div><input class="inp-glass match-input" data-match="0" data-field="teamA" placeholder="Название" oninput="autoDetectLeague(0)"></div>  
+                <div class="field"><div class="label">Команда Б</div><input class="inp-glass match-input" data-match="0" data-field="teamB" placeholder="Название" oninput="autoDetectLeague(0)"></div>  
+            </div>  
+            <div class="field">  
+                <div class="label">Лига <span id="detectedLeague0" style="font-size:9px;color:var(--accent);"></span></div>  
+                <select class="inp-glass inp-select match-input" data-match="0" data-field="league" onchange="onLeagueChange(0)">  
+                    <option value="auto">🧠 Авто</option>  
+                    <option value="China">🇨🇳 Китай</option>  
+                    <option value="Australia">🇦🇺 Австралия</option>  
+                    <option value="Morocco">🇲🇦 Марокко</option>  
+                    <option value="Euroleague">🇪🇺 Евролига</option>  
+                    <option value="NBA">🇺🇸 НБА</option>  
+                    <option value="Spain">🇪🇸 Испания</option>  
+                    <option value="Turkey">🇹🇷 Турция</option>  
+                    <option value="Germany">🇩🇪 Германия</option>  
+                    <option value="Greece">🇬🇷 Греция</option>  
+                    <option value="Israel">🇮🇱 Израиль</option>  
+                    <option value="Senegal">🇸🇳 Сенегал</option>  
+                    <option value="Korea">🇰🇷 Корея</option>  
+                    <option value="Japan">🇯🇵 Япония</option>  
+                    <option value="Brazil">🇧🇷 Бразилия</option>  
+                    <option value="Italy">🇮🇹 Италия</option>  
+                    <option value="France">🇫🇷 Франция</option>  
+                    <option value="Poland">🇵🇱 Польша</option>  
+                    <option value="custom">✏️ Своя</option>  
+                </select>  
+            </div>  
+            <div class="custom-league-fields" id="customLeague0" style="display:none;margin-top:8px;">  
+                <div class="row2">  
+                    <div class="field"><div class="label">Название</div><input class="inp-glass match-input" data-match="0" data-field="customLeagueName" placeholder="Например: Венгрия"></div>  
+                    <div class="field"><div class="label">Средний тотал</div><input class="inp-glass match-input" data-match="0" data-field="customLeagueAvg" placeholder="90" inputmode="decimal"></div>  
+                </div>  
+            </div>  
+        </div>  
+        <div class="glass-liquid">  
+            <div style="display:flex;justify-content:space-between;font-size:10px;letter-spacing:2px;color:var(--text-secondary);margin-bottom:12px;">  
+                <span>Четверти</span>  
+                <span style="background:var(--glass-1);color:var(--text-muted);padding:2px 10px;border-radius:10px;font-size:9px;">1-я половина</span>  
+            </div>  
+            <div class="q-grid">  
+                <div class="q-block"><div class="q-label">Q1</div><div class="q-inputs"><input class="q-inp match-input" data-match="0" data-field="q1a" placeholder="А" inputmode="numeric" oninput="calcPreview(0)"><input class="q-inp match-input" data-match="0" data-field="q1b" placeholder="Б" inputmode="numeric" oninput="calcPreview(0)"></div></div>  
+                <div class="q-block"><div class="q-label">Q2</div><div class="q-inputs"><input class="q-inp match-input" data-match="0" data-field="q2a" placeholder="А" inputmode="numeric" oninput="calcPreview(0)"><input class="q-inp match-input" data-match="0" data-field="q2b" placeholder="Б" inputmode="numeric" oninput="calcPreview(0)"></div></div>  
+            </div>  
+            <div class="field"><div class="label">Линия тотала</div><input class="inp-glass match-input" data-match="0" data-field="line" placeholder="169.5" inputmode="decimal" oninput="calcPreview(0)"></div>  
+        </div>  
+        <div class="preview-glass" id="preview0">  
+            <div style="font-size:10px;letter-spacing:2px;color:var(--accent);margin-bottom:10px;">📊 ПРОГНОЗ</div>  
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">  
+                <div><div style="font-size:10px;color:var(--text-secondary);">ИТОГ МАТЧА</div><div class="preview-total-glass" id="p-total0">—</div><div style="font-size:10px;color:var(--text-muted);">2-я пол. <span id="p-half2-0">—</span></div></div>  
+                <div class="preview-bet" id="p-bet0">—</div>  
+            </div>  
+            <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">  
+                <div style="font-size:9px;color:var(--text-muted);">Отклонение: <span id="p-deviation0" style="color:var(--accent);font-weight:700;">—</span></div>  
+                <div style="font-size:9px;color:var(--text-muted);">Решение: <span id="p-decision0" style="font-weight:700;">—</span></div>  
+            </div>  
+            <div class="vars">  
+                <div class="var-box"><div class="var-val" id="p-alpha0">—</div><div class="var-lbl">α темп</div></div>  
+                <div class="var-box"><div class="var-val" id="p-delta0">—</div><div class="var-lbl">δ разгон</div></div>  
+                <div class="var-box"><div class="var-val" id="p-press0">—</div><div class="var-lbl">P давл.</div></div>  
+                <div class="var-box"><div class="var-val" id="p-formula0" style="font-size:9px;">—</div><div class="var-lbl">формула</div></div>  
+            </div>  
+            <div class="multi-line-grid" id="multiLineGrid0">  
+                <div class="multi-item"><div class="multi-bet tm" id="ml1-0">—</div><div class="multi-conf"><span class="conf-dot" id="confDot1-0"></span><span id="mc1-0">—</span></div><div class="multi-bar-wrap"><div class="multi-bar" id="multiBar1-0" style="width:0%"></div></div></div>  
+                <div class="multi-item main" id="multiMain0"><div class="multi-bet" id="ml2-0">—</div><div class="multi-conf"><span class="conf-dot" id="confDot2-0"></span><span id="mc2-0">—</span></div><div class="multi-bar-wrap"><div class="multi-bar" id="multiBar2-0" style="width:0%"></div></div></div>  
+                <div class="multi-item"><div class="multi-bet tb" id="ml3-0">—</div><div class="multi-conf"><span class="conf-dot" id="confDot3-0"></span><span id="mc3-0">—</span></div><div class="multi-bar-wrap"><div class="multi-bar" id="multiBar3-0" style="width:0%"></div></div></div>  
+            </div>  
+        </div>  
+        <div class="ai-advisor-glass" id="aiAdvisor0">  
+            <div class="header"><span class="icon">🧠</span><span class="title">ИИ-советник</span><span class="status" id="aiStatus0">активен</span></div>  
+            <div class="advice" id="aiAdvice0">Заполните данные для анализа...</div>  
+            <div class="confidence-wrap"><div class="confidence-label"><span>Уверенность</span><span id="aiConfLabel0">0%</span></div><div class="confidence-bar"><div class="fill" id="aiConfidence0" style="width:0%"></div></div></div>  
+            <div class="tags" id="aiTags0"></div>  
+        </div>  
+        <div class="field"><div class="label">Фактический итог</div><input class="inp-glass match-input" data-match="0" data-field="actual" placeholder="после финала" inputmode="decimal"></div>  
+        <button class="btn-glass-ios accent" id="saveBtn0" onclick="saveMatch(0)" disabled>💾 Сохранить матч 1</button>  
+        <button class="btn-glass-ios" onclick="runAIAnalysis(0)" style="margin-top:8px;">🧠 Запросить ИИ-анализ</button>  
+    </div>  
+    <!-- Матч 2 -->  
+    <div class="match-container" data-match="1" style="display:none;">  
+        <div class="glass-liquid">  
+            <div style="display:flex;justify-content:space-between;font-size:10px;letter-spacing:2px;color:var(--text-secondary);margin-bottom:12px;">  
+                <span>Команды</span>  
+                <span style="background:var(--accent-bg);color:var(--accent);padding:2px 10px;border-radius:10px;font-size:9px;">МАТЧ 2</span>  
+            </div>  
+            <div class="row2">  
+                <div class="field"><div class="label">Команда А</div><input class="inp-glass match-input" data-match="1" data-field="teamA" placeholder="Название" oninput="autoDetectLeague(1)"></div>  
+                <div class="field"><div class="label">Команда Б</div><input class="inp-glass match-input" data-match="1" data-field="teamB" placeholder="Название" oninput="autoDetectLeague(1)"></div>  
+            </div>  
+            <div class="field">  
+                <div class="label">Лига <span id="detectedLeague1" style="font-size:9px;color:var(--accent);"></span></div>  
+                <select class="inp-glass inp-select match-input" data-match="1" data-field="league" onchange="onLeagueChange(1)">  
+                    <option value="auto">🧠 Авто</option>  
+                    <option value="China">🇨🇳 Китай</option>  
+                    <option value="Australia">🇦🇺 Австралия</option>  
+                    <option value="Morocco">🇲🇦 Марокко</option>  
+                    <option value="Euroleague">🇪🇺 Евролига</option>  
+                    <option value="NBA">🇺🇸 НБА</option>  
+                    <option value="Spain">🇪🇸 Испания</option>  
+                    <option value="Turkey">🇹🇷 Турция</option>  
+                    <option value="Germany">🇩🇪 Германия</option>  
+                    <option value="Greece">🇬🇷 Греция</option>  
+                    <option value="Israel">🇮🇱 Израиль</option>  
+                    <option value="Senegal">🇸🇳 Сенегал</option>  
+                    <option value="Korea">🇰🇷 Корея</option>  
+                    <option value="Japan">🇯🇵 Япония</option>  
+                    <option value="Brazil">🇧🇷 Бразилия</option>  
+                    <option value="Italy">🇮🇹 Италия</option>  
+                    <option value="France">🇫🇷 Франция</option>  
+                    <option value="Poland">🇵🇱 Польша</option>  
+                    <option value="custom">✏️ Своя</option>  
+                </select>  
+            </div>  
+            <div class="custom-league-fields" id="customLeague1" style="display:none;margin-top:8px;">  
+                <div class="row2">  
+                    <div class="field"><div class="label">Название</div><input class="inp-glass match-input" data-match="1" data-field="customLeagueName" placeholder="Например: Венгрия"></div>  
+                    <div class="field"><div class="label">Средний тотал</div><input class="inp-glass match-input" data-match="1" data-field="customLeagueAvg" placeholder="90" inputmode="decimal"></div>  
+                </div>  
+            </div>  
+        </div>  
+        <div class="glass-liquid">  
+            <div style="display:flex;justify-content:space-between;font-size:10px;letter-spacing:2px;color:var(--text-secondary);margin-bottom:12px;">  
+                <span>Четверти</span>  
+                <span style="background:var(--glass-1);color:var(--text-muted);padding:2px 10px;border-radius:10px;font-size:9px;">1-я половина</span>  
+            </div>  
+            <div class="q-grid">  
+                <div class="q-block"><div class="q-label">Q1</div><div class="q-inputs"><input class="q-inp match-input" data-match="1" data-field="q1a" placeholder="А" inputmode="numeric" oninput="calcPreview(1)"><input class="q-inp match-input" data-match="1" data-field="q1b" placeholder="Б" inputmode="numeric" oninput="calcPreview(1)"></div></div>  
+                <div class="q-block"><div class="q-label">Q2</div><div class="q-inputs"><input class="q-inp match-input" data-match="1" data-field="q2a" placeholder="А" inputmode="numeric" oninput="calcPreview(1)"><input class="q-inp match-input" data-match="1" data-field="q2b" placeholder="Б" inputmode="numeric" oninput="calcPreview(1)"></div></div>  
+            </div>  
+            <div class="field"><div class="label">Линия тотала</div><input class="inp-glass match-input" data-match="1" data-field="line" placeholder="169.5" inputmode="decimal" oninput="calcPreview(1)"></div>  
+        </div>  
+        <div class="preview-glass" id="preview1">  
+            <div style="font-size:10px;letter-spacing:2px;color:var(--accent);margin-bottom:10px;">📊 ПРОГНОЗ</div>  
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">  
+                <div><div style="font-size:10px;color:var(--text-secondary);">ИТОГ МАТЧА</div><div class="preview-total-glass" id="p-total1">—</div><div style="font-size:10px;color:var(--text-muted);">2-я пол. <span id="p-half2-1">—</span></div></div>  
+                <div class="preview-bet" id="p-bet1">—</div>  
+            </div>  
+            <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">  
+                <div style="font-size:9px;color:var(--text-muted);">Отклонение: <span id="p-deviation1" style="color:var(--accent);font-weight:700;">—</span></div>  
+                <div style="font-size:9px;color:var(--text-muted);">Решение: <span id="p-decision1" style="font-weight:700;">—</span></div>  
+            </div>  
+            <div class="vars">  
+                <div class="var-box"><div class="var-val" id="p-alpha1">—</div><div class="var-lbl">α темп</div></div>  
+                <div class="var-box"><div class="var-val" id="p-delta1">—</div><div class="var-lbl">δ разгон</div></div>  
+                <div class="var-box"><div class="var-val" id="p-press1">—</div><div class="var-lbl">P давл.</div></div>  
+                <div class="var-box"><div class="var-val" id="p-formula1" style="font-size:9px;">—</div><div class="var-lbl">формула</div></div>  
+            </div>  
+            <div class="multi-line-grid" id="multiLineGrid1">  
+                <div class="multi-item"><div class="multi-bet tm" id="ml1-1">—</div><div class="multi-conf"><span class="conf-dot" id="confDot1-1"></span><span id="mc1-1">—</span></div><div class="multi-bar-wrap"><div class="multi-bar" id="multiBar1-1" style="width:0%"></div></div></div>  
+                <div class="multi-item main" id="multiMain1"><div class="multi-bet" id="ml2-1">—</div><div class="multi-conf"><span class="conf-dot" id="confDot2-1"></span><span id="mc2-1">—</span></div><div class="multi-bar-wrap"><div class="multi-bar" id="multiBar2-1" style="width:0%"></div></div></div>  
+                <div class="multi-item"><div class="multi-bet tb" id="ml3-1">—</div><div class="multi-conf"><span class="conf-dot" id="confDot3-1"></span><span id="mc3-1">—</span></div><div class="multi-bar-wrap"><div class="multi-bar" id="multiBar3-1" style="width:0%"></div></div></div>  
+            </div>  
+        </div>  
+        <div class="ai-advisor-glass" id="aiAdvisor1">  
+            <div class="header"><span class="icon">🧠</span><span class="title">ИИ-советник</span><span class="status" id="aiStatus1">активен</span></div>  
+            <div class="advice" id="aiAdvice1">Заполните данные для анализа...</div>  
+            <div class="confidence-wrap"><div class="confidence-label"><span>Уверенность</span><span id="aiConfLabel1">0%</span></div><div class="confidence-bar"><div class="fill" id="aiConfidence1" style="width:0%"></div></div></div>  
+            <div class="tags" id="aiTags1"></div>  
+        </div>  
+        <div class="field"><div class="label">Фактический итог</div><input class="inp-glass match-input" data-match="1" data-field="actual" placeholder="после финала" inputmode="decimal"></div>  
+        <button class="btn-glass-ios accent" id="saveBtn1" onclick="saveMatch(1)" disabled>💾 Сохранить матч 2</button>  
+        <button class="btn-glass-ios" onclick="runAIAnalysis(1)" style="margin-top:8px;">🧠 Запросить ИИ-анализ</button>  
+    </div>  
+</div>  
+  
+<!-- ===== СТРАНИЦА ИСТОРИЯ ===== -->  
+<div class="page" id="page-history">  
+    <input class="inp-glass" id="searchInp" placeholder="🔍 Поиск команд..." style="margin-bottom:12px;" oninput="renderHistory()">  
+    <div class="stats-grid">  
+        <div class="stat-box"><div class="stat-val" id="s-total">0</div><div class="stat-lbl">всего</div></div>  
+        <div class="stat-box"><div class="stat-val" id="s-wins">0</div><div class="stat-lbl">верно</div></div>  
+        <div class="stat-box"><div class="stat-val" id="s-acc" style="color:var(--text-muted);">—</div><div class="stat-lbl">точность</div></div>  
+        <div class="stat-box"><div class="stat-val" id="s-roi">—</div><div class="stat-lbl">ROI (кэф 1.85)</div></div>  
+    </div>  
+    <div id="matchList"></div>  
+</div>  
+  
+<!-- ===== СТРАНИЦА СТАТИСТИКА ===== -->  
+<div class="page" id="page-stats">  
+    <div class="glass-liquid">  
+        <div style="font-size:10px;letter-spacing:2px;color:var(--text-secondary);margin-bottom:10px;">🧠 АВТО-ПОДБОР ФОРМУЛЫ</div>  
+        <div id="bestFormulaBlock">  
+            <div style="font-size:13px;color:var(--text-secondary);">Нет данных для анализа</div>  
+            <button class="btn-glass-ios" onclick="applyBestFormula()" style="margin-top:8px;display:none;" id="applyBestBtn">🔄 Применить лучшую</button>  
+        </div>  
+    </div>  
+    <div class="glass-liquid">  
+        <div style="font-size:10px;letter-spacing:2px;color:var(--text-secondary);margin-bottom:10px;">Серия</div>  
+        <div style="display:flex;justify-content:space-between;">  
+            <div><div style="font-size:10px;color:var(--text-muted);">Текущая</div><div style="font-family:'Courier New',Courier,monospace;font-size:20px;font-weight:700;" id="streakVal">—</div></div>  
+            <div style="text-align:right;"><div style="font-size:10px;color:var(--text-muted);">Лучшая ✓</div><div style="font-family:'Courier New',Courier,monospace;font-size:20px;font-weight:700;color:var(--green);" id="bestStreak">—</div></div>  
+        </div>  
+    </div>  
+    <div class="glass-liquid">  
+        <div style="font-size:10px;letter-spacing:2px;color:var(--text-secondary);margin-bottom:10px;">🧪 Сравнение формул</div>  
+        <div id="formulaComparison" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>  
+    </div>  
+    <div class="glass-liquid">  
+        <div style="font-size:10px;letter-spacing:2px;color:var(--text-secondary);margin-bottom:10px;">📊 По лигам</div>  
+        <div id="leagueStatsGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>  
+    </div>  
+    <div class="glass-liquid">  
+        <div style="font-size:10px;letter-spacing:2px;color:var(--text-secondary);margin-bottom:10px;">Точность по типу</div>  
+        <div id="typeAccuracy"></div>  
+    </div>  
+    <div class="glass-liquid">  
+        <div style="font-size:10px;letter-spacing:2px;color:var(--text-secondary);margin-bottom:10px;">График точности</div>  
+        <div class="chart-bars" id="chartBars" style="display:flex;align-items:flex-end;gap:3px;height:70px;"></div>  
+    </div>  
+</div>  
+  
+<!-- ===== СТРАНИЦА ЕЖЕДНЕВНЫЙ ОТЧЁТ ===== -->  
+<div class="page" id="page-report">  
+    <div class="glass-liquid">  
+        <div style="font-size:10px;letter-spacing:2px;color:var(--text-secondary);margin-bottom:10px;">📰 ЕЖЕДНЕВНЫЙ ОТЧЁТ</div>  
+        <div id="dailyReportContent">  
+            <div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px 0;">  
+                Добавьте матчи, и здесь появится отчёт с рекомендациями  
+            </div>  
+        </div>  
+    </div>  
+    <button class="btn-glass-ios" onclick="generateDailyReport()">🔄 Сгенерировать отчёт</button>  
+</div>  
+  
+<!-- ===== СТРАНИЦА НАСТРОЙКИ ===== -->  
+<div class="page" id="page-settings">  
+    <div class="glass-liquid">  
+        <div style="font-size:10px;letter-spacing:2px;color:var(--text-secondary);margin-bottom:10px;">🎨 Тема</div>  
+        <div class="theme-grid">  
+            <div class="theme-btn t-dark" id="btn-dark" onclick="setTheme('dark')"><div class="theme-dot"></div>Тёмная</div>  
+            <div class="theme-btn t-white" id="btn-white" onclick="setTheme('white')"><div class="theme-dot"></div>Светлая</div>  
+        </div>  
+    </div>  
+    <div class="glass-liquid">  
+        <div style="font-size:10px;letter-spacing:2px;color:var(--text-secondary);margin-bottom:10px;">⚙️ Параметры</div>  
+        <div class="field"><div class="label">Порог уверенности (%)</div><input class="inp-glass" id="thresholdInput" type="number" value="20" step="1" onchange="updateThreshold()"></div>  
+        <div class="field"><div class="label">Средний тотал лиги (μ)</div><input class="inp-glass" id="leagueAvg" type="number" value="95" step="0.5" onchange="updateLeagueAvg()"></div>  
+        <div class="field"><div class="label">Коэффициент (кэф)</div><input class="inp-glass" id="oddInput" type="number" value="1.85" step="0.01" onchange="updateOdd()"></div>  
+    </div>  
+    <div class="glass-liquid">  
+        <div style="font-size:10px;letter-spacing:2px;color:var(--text-secondary);margin-bottom:10px;">💾 Данные</div>  
+        <button class="btn-glass-ios" onclick="exportFullJSON()">📥 Скачать бэкап</button>  
+        <button class="btn-glass-ios" onclick="document.getElementById('importFile').click()" style="margin-top:8px;">📤 Восстановить</button>  
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importFullJSON(event)">  
+    </div>  
+</div>  
+  
+<!-- ===== НАВИГАЦИЯ ===== -->  
+<div class="dots-glass" id="pageDots"></div>  
+  
+<script>  
+// ============================================================  
+// ПОЛИФИЛЛЫ  
+// ============================================================  
+(function() {  
+    try { var t='__test__'; localStorage.setItem(t,'test'); localStorage.removeItem(t); } catch(e) {  
+        var m={}; window.localStorage={getItem:function(k){return m[k]||null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){for(var k in m)delete m[k]}};  
+    }  
+})();  
+  
+// ============================================================  
+// БАЗА ДАННЫХ ЛИГ  
+// ============================================================  
+var LEAGUES = {  
+    China:   { name: 'Китай', emoji: '🇨🇳', avg: 90, coef: 1.40, keywords: ['shanghai','beijing','guangzhou','shenzhen','nanjing','shandong','kunming','пекин','шанхай','guangdong','fujian','zhejiang','xinjiang','liaoning'] },  
+    Australia: { name: 'Австралия', emoji: '🇦🇺', avg: 88, coef: 1.50, keywords: ['mount gambier','kilsyth','tasmania','sandringham','melbourne','sydney','brisbane','perth','adelaide','cairns','illawarra','new zealand'] },  
+    Morocco: { name: 'Марокко', emoji: '🇲🇦', avg: 88, coef: 1.25, keywords: ['wydad','casablanca','tangier','tanger','ir tanger','as salé','fus rabat','mouloudia','maghreb','kenitra','rabat'] },  
+    Euroleague: { name: 'Евролига', emoji: '🇪🇺', avg: 95, coef: 1.20, keywords: ['real madrid','barcelona','panathinaikos','fenerbahçe','fenerbahce','anadolu efes','cska','maccabi tel aviv','olympiacos','virtus','bologna','bayern','berlin'] },  
+    NBA: { name: 'НБА', emoji: '🇺🇸', avg: 110, coef: 1.00, keywords: ['lakers','celtics','warriors','nets','76ers','bulls','heat','bucks','suns','nuggets','clippers','knicks','cavaliers'] },  
+    Spain: { name: 'Испания', emoji: '🇪🇸', avg: 92, coef: 1.20, keywords: ['valencia','baskonia','unicaja','joventut','breogán','breogan','manresa','tenerife','gran canaria','murcia'] },  
+    Turkey: { name: 'Турция', emoji: '🇹🇷', avg: 94, coef: 1.20, keywords: ['galatasaray','besiktas','beşiktaş','darüşşafaka','darussafaka','pınar','pinars','karsiyaka','bursa','türk','turk','istanbul'] },  
+    Germany: { name: 'Германия', emoji: '🇩🇪', avg: 92, coef: 1.15, keywords: ['bayern','berlin','bonn','ulm','ludwigsburg','frankfurt','hamburg','bamberg','göttingen','braunschweig','würzburg','wurzburg'] },  
+    Greece: { name: 'Греция', emoji: '🇬🇷', avg: 90, coef: 1.20, keywords: ['olympiacos','panathinaikos','aek','paok','aris','peristeri','promitheas','larissa','thessaloniki','athens'] },  
+    Israel: { name: 'Израиль', emoji: '🇮🇱', avg: 92, coef: 1.20, keywords: ['maccabi','hapoel','jerusalem','netanya','holon','gilboa','nes ziona','rishon','ashdod','eilat'] },  
+    Senegal: { name: 'Сенегал', emoji: '🇸🇳', avg: 85, coef: 1.15, keywords: ['dakar','abaz','asc ville','gba','douanes','sibac','saint louis','thiès','thies','senegal'] },  
+    Korea: { name: 'Корея', emoji: '🇰🇷', avg: 88, coef: 1.30, keywords: ['sk knights','lg sakers','kcc egis','mobis','samsung','wonju','goyang','seoul','busans','daegu','koea'] },  
+    Japan: { name: 'Япония', emoji: '🇯🇵', avg: 86, coef: 1.25, keywords: ['alvark','brave','warriors','sunrockers','akita','nagoya','ryukyu','golden kings','levanga','hokkaido','shimane'] },  
+    Brazil: { name: 'Бразилия', emoji: '🇧🇷', avg: 90, coef: 1.15, keywords: ['flamengo','pinheiros','rio claro','santo andré','andré','franca','corinthians','basquete','paulista','nbb'] },  
+    Italy: { name: 'Италия', emoji: '🇮🇹', avg: 92, coef: 1.20, keywords: ['milano','venezia','virtus','bologna','sassari','trento','napoli','brindisi','trieste','pesaro','regiana'] },  
+    France: { name: 'Франция', emoji: '🇫🇷', avg: 90, coef: 1.15, keywords: ['paris','monaco','lyon','le mans','strasbourg','boulogne','levallois','asvel','villeurbanne','cholet','nancy','pau'] },  
+    Poland: { name: 'Польша', emoji: '🇵🇱', avg: 88, coef: 1.15, keywords: ['legia','zielona','wrocław','wroclaw','slask','stal','torun','polski','gdańsk','gdansk','gliwice'] }  
+};  
+  
+function getLeagueByKeywords(teamA, teamB) {  
+    var text = (teamA + ' ' + teamB).toLowerCase();  
+    for (var key in LEAGUES) {  
+        var kw = LEAGUES[key].keywords || [];  
+        for (var i = 0; i < kw.length; i++) {  
+            if (text.indexOf(kw[i]) !== -1) return key;  
+        }  
+    }  
+    return null;  
+}  
+  
+function getLeagueAvg(league, customAvg) {  
+    if (league === 'custom') return parseFloat(customAvg) || 90;  
+    if (league === 'auto' || !league) return 95;  
+    return LEAGUES[league] ? LEAGUES[league].avg : 90;  
+}  
+  
+function getLeagueCoef(league) {  
+    if (league === 'custom') return 1.00;  
+    if (league === 'auto' || !league) return 1.00;  
+    return LEAGUES[league] ? LEAGUES[league].coef : 1.00;  
+}  
+  
+function getLeagueEmoji(league) {  
+    if (league === 'custom') return '✏️';  
+    if (league === 'auto' || !league) return '🧠';  
+    return LEAGUES[league] ? LEAGUES[league].emoji : '🧠';  
+}  
+  
+// ============================================================  
+// ОСНОВНЫЕ ФУНКЦИИ  
+// ============================================================  
+function getMatches() {  
+    try { var d=localStorage.getItem('impulse_matches'); return d?JSON.parse(d):[]; } catch(e){return [];}  
+}  
+function setMatches(m) {  
+    try { localStorage.setItem('impulse_matches', JSON.stringify(m)); } catch(e){}  
+}  
+function getMatchVal(idx, field) {  
+    var el=document.querySelector('.match-input[data-match="'+idx+'"][data-field="'+field+'"]');  
+    if(!el) return NaN; var v=parseFloat(el.value); return isNaN(v)?NaN:v;  
+}  
+function getMatchStr(idx, field) {  
+    var el=document.querySelector('.match-input[data-match="'+idx+'"][data-field="'+field+'"]');  
+    return el?el.value:'';  
+}  
+function getLeagueName(idx) {  
+    var el=document.querySelector('.match-input[data-match="'+idx+'"][data-field="league"]');  
+    return el?el.value:'auto';  
+}  
+function getCustomLeagueAvg(idx) {  
+    var el=document.querySelector('.match-input[data-match="'+idx+'"][data-field="customLeagueAvg"]');  
+    return el?el.value:'';  
+}  
+function getFormulaConfig() {  
+    try { var d=localStorage.getItem('impulse_formula_config'); return d?JSON.parse(d):{formula:'default'}; } catch(e){return {formula:'default'};}  
+}  
+function getThreshold() {  
+    try { var v=parseFloat(localStorage.getItem('impulse_threshold')); return isNaN(v)?20:v; } catch(e){return 20;}  
+}  
+function getOdd() {  
+    try { var v=parseFloat(localStorage.getItem('impulse_odd')); return isNaN(v)?1.85:v; } catch(e){return 1.85;}  
+}  
+  
+// ============================================================  
+// ФОРМУЛЫ С УЧЁТОМ ЛИГ  
+// ============================================================  
+function calculateFormula(name, h1, Q1, Q2, gap, avg, coef) {  
+    var a = h1 / avg;  
+    var d = Q1 > 0 ? (Q2 - Q1) / Q1 : 0;  
+    var P = Math.max(0.5, 1 - gap / 50);  
+    var result = h1 * a * (1 + d) * P * coef;  
+    return { half2: result, alpha: a, delta: d, P: P };  
+}  
+  
+// ============================================================  
+// АВТО-ОПРЕДЕЛЕНИЕ ЛИГИ  
+// ============================================================  
+function autoDetectLeague(idx) {  
+    var teamA = getMatchStr(idx, 'teamA') || '';  
+    var teamB = getMatchStr(idx, 'teamB') || '';  
+    var select = document.querySelector('.match-input[data-match="'+idx+'"][data-field="league"]');  
+    var detectedEl = document.getElementById('detectedLeague'+idx);  
+    if (select && select.value === 'auto') {  
+        var league = getLeagueByKeywords(teamA, teamB);  
+        if (league && detectedEl) {  
+            detectedEl.textContent = '→ ' + LEAGUES[league].emoji + ' ' + LEAGUES[league].name;  
+        } else if (detectedEl) {  
+            detectedEl.textContent = '';  
+        }  
+        calcPreview(idx);  
+    }  
+}  
+  
+// ============================================================  
+// ПРОГНОЗ  
+// ============================================================  
+function calcPreview(idx) {  
+    var q1a=getMatchVal(idx,'q1a'), q2a=getMatchVal(idx,'q2a'), q1b=getMatchVal(idx,'q1b'), q2b=getMatchVal(idx,'q2b'), line=getMatchVal(idx,'line');  
+    var league=getLeagueName(idx);  
+    var customAvg=getCustomLeagueAvg(idx);  
+    var preview=document.getElementById('preview'+idx);  
+    if(!preview) return;  
+    if([q1a,q2a,q1b,q2b,line].some(function(v){return isNaN(v);})) {  
+        preview.classList.remove('show');  
+        var saveBtn=document.getElementById('saveBtn'+idx);  
+        if(saveBtn) saveBtn.disabled=true;  
+        window.previewData[idx]=null;  
+        return;  
+    }  
+    var Q1=q1a+q1b, Q2=q2a+q2b, half1=Q1+Q2, gap=Math.abs((q1a+q2a)-(q1b+q2b));  
+    var avg=getLeagueAvg(league, customAvg);  
+    var coef=getLeagueCoef(league);  
+    var config=getFormulaConfig();  
+    var result=calculateFormula(config.formula||'default', half1, Q1, Q2, gap, avg, coef);  
+    var total=half1+result.half2;  
+    var bet=total<line?'ТМ':'ТБ';  
+    var deviation=line>0?(Math.abs(total-line)/line*100):0;  
+    var threshold=getThreshold();  
+    var decision=deviation>=threshold?'✅ СТАВИТЬ':'⏸️ ПРОПУСТИТЬ';  
+      
+    document.getElementById('p-total'+idx).textContent=Math.round(total*10)/10;  
+    document.getElementById('p-half2-'+idx).textContent='≈ '+Math.round(result.half2*10)/10;  
+    var betEl=document.getElementById('p-bet'+idx);  
+    betEl.textContent=bet+' '+line;  
+    betEl.className='preview-bet '+(bet==='ТМ'?'bet-tm':'bet-tb');  
+    document.getElementById('p-deviation'+idx).textContent=Math.round(deviation)+'%';  
+    var decEl=document.getElementById('p-decision'+idx);  
+    decEl.textContent=decision;  
+    decEl.style.color=deviation>=threshold?'var(--green)':'var(--yellow)';  
+    document.getElementById('p-alpha'+idx).textContent='α '+(Math.round(result.alpha*100)/100);  
+    document.getElementById('p-delta'+idx).textContent='δ '+(result.delta>0?'+':'')+(Math.round(result.delta*1000)/1000);  
+    document.getElementById('p-press'+idx).textContent='P '+(Math.round(result.P*100)/100);  
+    document.getElementById('p-formula'+idx).textContent=getLeagueEmoji(league);  
+      
+    preview.classList.add('show');  
+    var saveBtn=document.getElementById('saveBtn'+idx);  
+    if(saveBtn) saveBtn.disabled=false;  
+      
+    var mainEl=document.getElementById('multiMain'+idx);  
+    if(mainEl) mainEl.className='multi-item '+(deviation>=threshold?'main':'skip');  
+      
+    window.previewData[idx]={  
+        half1:half1, half2:Math.round(result.half2*10)/10, total:Math.round(total*10)/10,  
+        alpha:Math.round(result.alpha*100)/100, delta:Math.round(result.delta*1000)/1000, P:Math.round(result.P*100)/100,  
+        bet:bet, line:line, gap:gap, league:league, leagueAvg:avg, coef:coef,  
+        q1a:q1a, q1b:q1b, q2a:q2a, q2b:q2b,  
+        deviation:deviation, decision:decision, threshold:threshold  
+    };  
+    updateMultiLine(idx, total, line, deviation, threshold);  
+    runAIAnalysis(idx);  
+}  
+  
+function updateMultiLine(idx, total, line, deviation, threshold) {  
+    if(total===undefined||line===undefined||isNaN(total)||isNaN(line)) {  
+        for(var i=0;i<3;i++){ var b=document.getElementById('ml'+(i+1)+'-'+idx); if(b)b.textContent='—'; var ba=document.getElementById('multiBar'+(i+1)+'-'+idx); if(ba)ba.style.width='0%'; }  
+        return;  
+    }  
+    var lines=[line-2,line,line+2];  
+    for(var j=0;j<3;j++){  
+        var l=lines[j], bet=total<l?'ТМ':'ТБ', diff=Math.abs(total-l), conf=Math.max(50,Math.min(95,Math.round(95-diff*0.6)));  
+        var isMain=(j===1), showSkip=isMain&&deviation<threshold;  
+        var b2=document.getElementById('ml'+(j+1)+'-'+idx);  
+        if(b2){ b2.textContent=showSkip?'⏸️ ПРОПУСК':bet+' '+l; b2.className='multi-bet '+(showSkip?'skip':bet==='ТМ'?'tm':'tb'); }  
+        var mc=document.getElementById('mc'+(j+1)+'-'+idx);  
+        if(mc) mc.textContent=showSkip?'Пропуск':conf+'%';  
+        var dot=document.getElementById('confDot'+(j+1)+'-'+idx);  
+        if(dot){ if(showSkip){dot.className='conf-dot';dot.style.background='var(--yellow)';} else dot.className='conf-dot '+(conf>=80?'high':conf>=65?'medium':'low'); }  
+        var bar=document.getElementById('multiBar'+(j+1)+'-'+idx);  
+        if(bar){ bar.style.width=(showSkip?30:conf)+'%'; bar.className='multi-bar '+(showSkip?'low':conf>=80?'high':conf>=65?'medium':'low'); }  
+    }  
+}  
+  
+// ============================================================  
+// ИИ-МОДУЛЬ  
+// ============================================================  
+function HybridAI() {  
+    this.weights=this.loadWeights();  
+}  
+HybridAI.prototype.loadWeights=function(){  
+    try{ var d=localStorage.getItem('impulse_ai_weights'); return d?JSON.parse(d):{alpha:0.3,delta:0.25,press:0.2,league:0.15,trend:0.1,bias:0}; }catch(e){return {alpha:0.3,delta:0.25,press:0.2,league:0.15,trend:0.1,bias:0};}  
+};  
+HybridAI.prototype.saveWeights=function(){ try{ localStorage.setItem('impulse_ai_weights', JSON.stringify(this.weights)); }catch(e){} };  
+HybridAI.prototype.getTrend=function(){ var m=getMatches(), r=m.slice(0,10); if(r.length<3)return 0.5; var c=0; for(var i=0;i<r.length;i++){if(r[i].correct===true)c++;} return c/r.length; };  
+HybridAI.prototype.predict=function(data){  
+    var h=data.half1, a=data.alpha, d=data.delta, P=data.P, avg=data.leagueAvg;  
+    var base=h*a*(1+d)*P;  
+    var w=this.weights.alpha*(h/avg)+this.weights.delta*(d+0.5)+this.weights.press*P+this.weights.league*(avg/95)+this.weights.trend*this.getTrend()+this.weights.bias;  
+    return { prediction:Math.round(base*(0.8+0.4*w)*10)/10, confidence:Math.min(95,Math.max(50,50+w*30)) };  
+};  
+HybridAI.prototype.train=function(){ var m=getMatches(), r=[]; for(var i=0;i<m.length;i++){if(m[i].correct!==null)r.push(m[i]);} if(r.length<5)return; var w=0; for(var j=0;j<r.length;j++){if(r[j].correct)w++;} var a=w/r.length; this.weights.alpha=0.2+a*0.3; this.weights.delta=0.15+a*0.25; this.weights.press=0.1+a*0.25; this.weights.league=0.1+a*0.15; this.weights.trend=0.05+a*0.15; this.weights.bias=(a-0.5)*0.3; this.saveWeights(); };  
+HybridAI.prototype.analyze=function(idx){  
+    var data=window.previewData?window.previewData[idx]:null;  
+    if(!data)return {advice:'Заполните данные',confidence:0,tags:['нет данных']};  
+    var res=this.predict(data), diff=Math.abs(data.total-data.line), threshold=getThreshold();  
+    var deviation=data.line>0?(diff/data.line*100):0, advice='', tags=[];  
+    if(deviation<threshold){ advice='⏸️ Отклонение '+Math.round(deviation)+'% < порога '+threshold+'%. Пропустить.'; tags.push('⏸️ пропуск'); }  
+    else if(data.bet==='ТМ'&&diff>0){ advice='📉 ТМ с запасом '+Math.round(deviation)+'%. Ставка.'; tags.push('📉 ТМ '+Math.round(deviation)+'%'); }  
+    else if(data.bet==='ТБ'&&diff>0){ advice='📈 ТБ с запасом '+Math.round(deviation)+'%. Ставка.'; tags.push('📈 ТБ '+Math.round(deviation)+'%'); }  
+    else { advice='⚖️ Отклонение '+Math.round(deviation)+'%. Анализ.'; tags.push('⚖️ средний'); }  
+    if(this.getTrend()>0.6){ advice+=' 🔥 Хорошая форма!'; tags.push('🔥 форма'); }  
+    return {advice:advice, confidence:res.confidence, tags:tags};  
+};  
+var hybridAI=new HybridAI();  
+  
+// ============================================================  
+// СОХРАНЕНИЕ  
+// ============================================================  
+function saveMatch(idx){  
+    var data=window.previewData[idx];  
+    if(!data){ alert('❌ Нет данных'); return; }  
+    var actualEl=document.querySelector('.match-input[data-match="'+idx+'"][data-field="actual"]');  
+    var actual=actualEl&&actualEl.value!==''&&!isNaN(+actualEl.value)?+actualEl.value:null;  
+    var correct=actual!==null?(data.bet==='ТМ'?actual<data.line:actual>data.line):null;  
+    var config=getFormulaConfig();  
+    var match={  
+        id:Date.now()+idx, date:new Date().toLocaleDateString('ru'),  
+        teamA:getMatchStr(idx,'teamA')||'Команда А',  
+        teamB:getMatchStr(idx,'teamB')||'Команда Б',  
+        league:getLeagueName(idx),  
+        half1:data.half1, half2:data.half2, total:data.total,  
+        line:data.line, bet:data.bet,  
+        alpha:data.alpha, delta:data.delta, P:data.P,  
+        actual:actual, correct:correct,  
+        q1a:data.q1a, q1b:data.q1b, q2a:data.q2a, q2b:data.q2b,  
+        formula:config.formula||'default',  
+        formulaName:(config.formula||'default'),  
+        leagueAvg:data.leagueAvg||95,  
+        coef:data.coef||1,  
+        deviation:data.deviation||0, decision:data.decision||'—', threshold:data.threshold||20  
+    };  
+    var matches=getMatches();  
+    matches.unshift(match);  
+    setMatches(matches);  
+    hybridAI.train();  
+    var inputs=document.querySelectorAll('.match-input[data-match="'+idx+'"]');  
+    for(var i=0;i<inputs.length;i++){ inputs[i].value=''; }  
+    document.getElementById('preview'+idx).classList.remove('show');  
+    document.getElementById('saveBtn'+idx).disabled=true;  
+    window.previewData[idx]=null;  
+    document.getElementById('aiAdvisor'+idx).classList.remove('show');  
+    updateAccuracy();  
+    saveInputData();  
+    alert('✅ Матч сохранён!');  
+}  
+  
+// ============================================================  
+// ИСТОРИЯ  
+// ============================================================  
+function renderHistory(){  
+    var search=(document.getElementById('searchInp')?document.getElementById('searchInp').value:'').toLowerCase();  
+    var matches=getMatches();  
+    if(search){ var f=[]; for(var i=0;i<matches.length;i++){ var nm=matches[i].teamA+matches[i].teamB; if(nm.toLowerCase().indexOf(search)!==-1)f.push(matches[i]);} matches=f; }  
+    var rated=[]; for(var j=0;j<matches.length;j++){if(matches[j].correct!==null)rated.push(matches[j]);}  
+    var wins=0; for(var k=0;k<rated.length;k++){if(rated[k].correct)wins++;}  
+    document.getElementById('s-total').textContent=matches.length;  
+    document.getElementById('s-wins').textContent=wins;  
+    var acc=rated.length?Math.round(wins/rated.length*100):null;  
+    document.getElementById('s-acc').textContent=acc!==null?acc+'%':'—';  
+    var odd=getOdd(); var roi=0; for(var r=0;r<rated.length;r++){ if(rated[r].correct===true) roi+=odd-1; else roi-=1; }  
+    document.getElementById('s-roi').textContent=roi!==0?(roi>0?'+':'')+roi.toFixed(1)+' юн.':'0 юн.';  
+    var list=document.getElementById('matchList');  
+    if(!matches.length){ list.innerHTML='<div style="text-align:center;padding:40px 20px;color:var(--text-muted);">Матчей нет</div>'; return; }  
+    var html='';  
+    for(var m=0;m<Math.min(50,matches.length);m++){  
+        var mt=matches[m], isSkip=mt.deviation<mt.threshold;  
+        html+='<div class="match-card-glass">'+  
+            '<div style="display:flex;justify-content:space-between;align-items:flex-start;">'+  
+                '<div><div style="font-weight:600;">'+(mt.teamA||'?')+' — '+(mt.teamB||'?')+'</div><div style="font-size:9px;color:var(--text-muted);margin-top:3px;">'+(mt.league||'?')+' · '+(mt.date||'?')+'</div></div>'+  
+                '<span style="font-size:9px;background:var(--accent-bg);color:var(--accent);padding:2px 10px;border-radius:10px;">'+(mt.bet||'—')+'</span>'+  
+            '</div>'+  
+            '<div class="match-nums">'+  
+                '<div class="mnum"><div class="mnum-val">'+(mt.half1||'—')+'</div><div class="mnum-lbl">1-я</div></div>'+  
+                '<div class="mnum"><div class="mnum-val">'+(mt.half2||'—')+'</div><div class="mnum-lbl">2-я</div></div>'+  
+                '<div class="mnum"><div class="mnum-val">'+(mt.total||'—')+'</div><div class="mnum-lbl">прогноз</div></div>'+  
+                '<div class="mnum"><div class="mnum-val">'+(mt.line||'—')+'</div><div class="mnum-lbl">линия</div></div>'+  
+            '</div>'+  
+            '<div style="display:flex;justify-content:space-between;font-size:13px;">'+  
+                '<span>'+(mt.correct===true?'✅':mt.correct===false?'❌':'⏳')+' '+(isSkip?'⏸️':'')+'</span>'+  
+                '<span style="font-size:10px;color:var(--text-muted);">'+(mt.formulaName||'Стандартная')+' '+(mt.deviation?Math.round(mt.deviation)+'%':'')+'</span>'+  
+            '</div>'+  
+        '</div>';  
+    }  
+    list.innerHTML=html;  
+}  
+  
+// ============================================================  
+// СТАТИСТИКА С АВТО-ПОДБОРОМ  
+// ============================================================  
+function renderStats(){  
+    var matches=getMatches();  
+    var rated=[]; for(var i=0;i<matches.length;i++){if(matches[i].correct!==null)rated.push(matches[i]);}  
+    // Серия  
+    var streak=0,best=0;  
+    if(rated.length){ streak=1; for(var s=1;s<rated.length;s++){ if(rated[s].correct===rated[s-1].correct)streak++; else break; } var cur=0; for(var t=0;t<rated.length;t++){ if(t===0||rated[t].correct===rated[t-1].correct)cur++; else cur=1; if(rated[t].correct&&cur>best)best=cur; } }  
+    document.getElementById('streakVal').textContent=rated.length?(rated[0].correct?'✅':'❌')+' '+streak:'—';  
+    document.getElementById('bestStreak').textContent=best||'—';  
+      
+    // Авто-подбор формулы  
+    var formulaStats={};  
+    var formulaROI={};  
+    var odd=getOdd();  
+    for(var f=0;f<rated.length;f++){  
+        var m=rated[f];  
+        var key=m.formula||'default';  
+        if(!formulaStats[key]) formulaStats[key]={total:0,wins:0};  
+        formulaStats[key].total++;  
+        if(m.correct===true) formulaStats[key].wins++;  
+        if(!formulaROI[key]) formulaROI[key]=0;  
+        if(m.correct===true) formulaROI[key]+=odd-1;  
+        else formulaROI[key]-=1;  
+    }  
+    var bestKey=null, bestAcc=0;  
+    for(var key in formulaStats){  
+        var d=formulaStats[key];  
+        var a=d.total?Math.round(d.wins/d.total*100):0;  
+        if(a>bestAcc && d.total>=2){ bestAcc=a; bestKey=key; }  
+    }  
+    var bestBlock=document.getElementById('bestFormulaBlock');  
+    if(bestKey && bestAcc>0){  
+        var roi=formulaROI[bestKey]||0;  
+        var nameMap={'default':'Стандартная','aggressive':'Агрессивная','conservative':'Консервативная','china':'Китайская','australia':'Австралийская','europe':'Европейская'};  
+        bestBlock.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;">'+  
+            '<div><span style="font-size:20px;font-weight:700;color:var(--green);">'+bestAcc+'%</span><span style="font-size:11px;color:var(--text-muted);margin-left:8px;">'+ (nameMap[bestKey]||bestKey) +'</span></div>'+  
+            '<div style="text-align:right;font-size:11px;color:'+(roi>=0?'var(--green)':'var(--red)')+';">'+(roi>=0?'+':'')+roi.toFixed(1)+' юн.</div>'+  
+        '</div><button class="btn-glass-ios" onclick="applyBestFormula()" style="margin-top:8px;">🔄 Применить лучшую ('+(nameMap[bestKey]||bestKey)+')</button>';  
+    } else {  
+        bestBlock.innerHTML='<div style="font-size:13px;color:var(--text-secondary);">Нужно минимум 2 матча для авто-подбора</div>';  
+    }  
+      
+    // Сравнение формул  
+    var compEl=document.getElementById('formulaComparison');  
+    var keys=Object.keys(formulaStats);  
+    if(!keys.length){ compEl.innerHTML='<div style="color:var(--text-muted);font-size:13px;">Нет данных</div>'; }  
+    else {  
+        var html=''; var nameMap2={'default':'Стандартная','aggressive':'Агрессивная','conservative':'Консервативная','china':'Китайская','australia':'Австралийская','europe':'Европейская'};  
+        for(var c=0;c<keys.length;c++){  
+            var k=keys[c], d=formulaStats[k], a=d.total?Math.round(d.wins/d.total*100):0;  
+            var roi2=formulaROI[k]||0;  
+            var color=a>=60?'var(--green)':a>=50?'var(--yellow)':'var(--red)';  
+            html+='<div style="background:var(--glass-1);border-radius:8px;padding:8px;text-align:center;border:1px solid var(--glass-border);">'+  
+                '<div style="font-weight:600;font-size:11px;">'+(nameMap2[k]||k)+'</div>'+  
+                '<div style="color:'+color+';font-size:18px;font-weight:700;">'+a+'%</div>'+  
+                '<div style="font-size:9px;color:var(--text-muted);">'+d.wins+'/'+d.total+'</div>'+  
+                '<div style="font-size:9px;color:'+(roi2>=0?'var(--green)':'var(--red)')+';">'+(roi2>=0?'+':'')+roi2.toFixed(1)+' юн.</div>'+  
+            '</div>';  
+        }  
+        compEl.innerHTML=html;  
+    }  
+      
+    // По лигам  
+    var leagueStats={};  
+    for(var l=0;l<rated.length;l++){  
+        var r=rated[l], ln=r.league||'Другая';  
+        if(!leagueStats[ln]) leagueStats[ln]={total:0,wins:0};  
+        leagueStats[ln].total++;  
+        if(r.correct===true) leagueStats[ln].wins++;  
+    }  
+    var lgEl=document.getElementById('leagueStatsGrid');  
+    var lk=Object.keys(leagueStats);  
+    if(!lk.length){ lgEl.innerHTML='<div style="color:var(--text-muted);font-size:13px;">Нет данных</div>'; }  
+    else { var h2=''; for(var lg=0;lg<lk.length;lg++){ var lk2=lk[lg], ld=leagueStats[lk2], la=ld.total?Math.round(ld.wins/ld.total*100):0; var lc=la>=60?'var(--green)':la>=50?'var(--yellow)':'var(--red)'; h2+='<div style="background:var(--glass-1);border-radius:8px;padding:8px;text-align:center;border:1px solid var(--glass-border);"><div style="font-weight:600;font-size:11px;">'+lk2+'</div><div style="color:'+lc+';font-size:16px;font-weight:700;">'+la+'%</div><div style="font-size:9px;color:var(--text-muted);">'+ld.wins+'/'+ld.total+'</div></div>'; } lgEl.innerHTML=h2; }  
+      
+    // По типу  
+    var typeStats={TM:{total:0,wins:0},TB:{total:0,wins:0}};  
+    for(var tp=0;tp<rated.length;tp++){ var rm=rated[tp]; if(rm.bet==='ТМ'){typeStats.TM.total++;if(rm.correct)typeStats.TM.wins++;} else if(rm.bet==='ТБ'){typeStats.TB.total++;if(rm.correct)typeStats.TB.wins++;} }  
+    var typeEl=document.getElementById('typeAccuracy');  
+    var tk=Object.keys(typeStats);  
+    if(!tk.length){ typeEl.innerHTML='<div style="color:var(--text-muted);font-size:13px;">Нет данных</div>'; }  
+    else { var h3=''; for(var tk2=0;tk2<tk.length;tk2++){ var tkey=tk[tk2], td=typeStats[tkey], ta=td.total?Math.round(td.wins/td.total*100):0; var tc=ta>=60?'var(--green)':ta>=50?'var(--yellow)':'var(--red)'; h3+='<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--glass-border);"><span>'+tkey+'</span><span style="color:'+tc+';font-weight:700;">'+ta+'% ('+td.wins+'/'+td.total+')</span></div>'; } typeEl.innerHTML=h3; }  
+      
+    // График  
+    var chartEl=document.getElementById('chartBars');  
+    var recent=rated.slice(0,14).reverse();  
+    if(!recent.length){ chartEl.innerHTML='<div style="color:var(--text-muted);font-size:11px;">Нет данных</div>'; }  
+    else { var ch=''; for(var ch2=0;ch2<recent.length;ch2++){ var hgt=recent[ch2].correct?80:40; var clr=recent[ch2].correct?'var(--green)':'var(--red)'; ch+='<div style="flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;"><div style="width:100%;height:'+hgt+'%;background:'+clr+';border-radius:4px 4px 0 0;opacity:0.7;min-height:10px;"></div></div>'; } chartEl.innerHTML=ch; }  
+}  
+  
+function applyBestFormula(){  
+    var matches=getMatches();  
+    var rated=[]; for(var i=0;i<matches.length;i++){if(matches[i].correct!==null)rated.push(matches[i]);}  
+    var formulaStats={};  
+    for(var f=0;f<rated.length;f++){ var m=rated[f]; var key=m.formula||'default'; if(!formulaStats[key])formulaStats[key]={total:0,wins:0}; formulaStats[key].total++; if(m.correct===true)formulaStats[key].wins++; }  
+    var bestKey=null,bestAcc=0;  
+    for(var key in formulaStats){ var d=formulaStats[key]; var a=d.total?Math.round(d.wins/d.total*100):0; if(a>bestAcc && d.total>=2){ bestAcc=a; bestKey=key; } }  
+    if(bestKey){ try{ localStorage.setItem('impulse_formula_config', JSON.stringify({formula:bestKey})); }catch(e){} alert('✅ Применена формула: '+(bestKey)); location.reload(); }  
+    else alert('❌ Недостаточно данных для авто-подбора');  
+}  
+  
+// ============================================================  
+// ЕЖЕДНЕВНЫЙ ОТЧЁТ  
+// ============================================================  
+function generateDailyReport(){  
+    var matches=getMatches();  
+    var today=new Date().toLocaleDateString('ru');  
+    var todayMatches=[];  
+    for(var i=0;i<matches.length;i++){  
+        if(matches[i].date===today) todayMatches.push(matches[i]);  
+    }  
+    var el=document.getElementById('dailyReportContent');  
+    if(!todayMatches.length){  
+        el.innerHTML='<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px 0;">Сегодня матчей нет</div>';  
+        return;  
+    }  
+    var html='<div style="font-size:11px;color:var(--text-secondary);margin-bottom:12px;">📅 '+today+' — '+todayMatches.length+' матчей</div>';  
+    for(var j=0;j<todayMatches.length;j++){  
+        var m=todayMatches[j];  
+        var isSkip=m.deviation<m.threshold;  
+        html+='<div class="daily-report-item">'+  
+            '<div style="display:flex;justify-content:space-between;align-items:center;">'+  
+                '<span style="font-weight:600;font-size:13px;">'+m.teamA+' — '+m.teamB+'</span>'+  
+                '<span class="report-badge '+(isSkip?'skip':m.bet==='ТМ'?'bet':'bet')+'">'+(isSkip?'⏸️ ПРОПУСК':m.bet)+'</span>'+  
+            '</div>'+  
+            '<div style="font-size:11px;color:var(--text-secondary);margin-top:4px;">'+  
+                'Прогноз: '+m.total+' | Линия: '+m.line+' | Откл.: '+Math.round(m.deviation)+'% | '+(m.formulaName||'Стандартная')+  
+            '</div>'+  
+            '<div style="font-size:10px;color:var(--text-muted);margin-top:2px;">'+(m.league||'')+'</div>'+  
+        '</div>';  
+    }  
+    el.innerHTML=html;  
+}  
+  
+// ============================================================  
+// ИНТЕРФЕЙС  
+// ============================================================  
+function switchTab(name){  
+    var names=['input','history','stats','report','settings'];  
+    var tabs=document.querySelectorAll('.tab-glass');  
+    for(var i=0;i<tabs.length;i++){ tabs[i].classList.toggle('active',names[i]===name); }  
+    var pages=document.querySelectorAll('.page');  
+    for(var j=0;j<pages.length;j++){ pages[j].classList.remove('active'); }  
+    var page=document.getElementById('page-'+name);  
+    if(page) page.classList.add('active');  
+    if(name==='history') renderHistory();  
+    if(name==='stats') renderStats();  
+    if(name==='report') generateDailyReport();  
+    updateDots();  
+}  
+function switchMatch(idx){  
+    var matchBtns=document.querySelectorAll('.tab-glass[data-match]');  
+    for(var i=0;i<matchBtns.length;i++){ matchBtns[i].classList.toggle('active',i===idx); }  
+    var containers=document.querySelectorAll('.match-container');  
+    for(var j=0;j<containers.length;j++){ containers[j].style.display=j===idx?'block':'none'; }  
+    calcPreview(idx);  
+}  
+function onLeagueChange(idx){  
+    var select=document.querySelector('.match-input[data-match="'+idx+'"][data-field="league"]');  
+    var custom=document.getElementById('customLeague'+idx);  
+    if(select&&custom) custom.style.display=select.value==='custom'?'block':'none';  
+    calcPreview(idx);  
+    saveInputData();  
+}  
+function runAIAnalysis(idx){  
+    var advisor=document.getElementById('aiAdvisor'+idx);  
+    if(!advisor)return;  
+    var data=window.previewData[idx];  
+    if(!data){ advisor.classList.remove('show'); return; }  
+    advisor.classList.add('show');  
+    var res=hybridAI.analyze(idx);  
+    document.getElementById('aiAdvice'+idx).textContent=res.advice;  
+    document.getElementById('aiConfidence'+idx).style.width=res.confidence+'%';  
+    document.getElementById('aiConfLabel'+idx).textContent=res.confidence+'%';  
+    var status=document.getElementById('aiStatus'+idx);  
+    if(status){ status.textContent=res.confidence>70?'🔥 высокая':res.confidence>55?'⚖️ средняя':'⚠️ низкая'; status.className='status '+(res.confidence>70?'':res.confidence>55?'medium':'low'); }  
+    var tagsEl=document.getElementById('aiTags'+idx);  
+    if(tagsEl){ var h=''; for(var i=0;i<res.tags.length;i++){h+='<span class="tag">'+res.tags[i]+'</span>';} tagsEl.innerHTML=h; }  
+}  
+function setTheme(name){ document.body.className='theme-'+name; try{localStorage.setItem('impulse_theme',name);}catch(e){} var btns=document.querySelectorAll('.theme-btn'); for(var i=0;i<btns.length;i++){btns[i].classList.remove('active');} var btn=document.getElementById('btn-'+name); if(btn)btn.classList.add('active'); }  
+function updateLeagueAvg(){ var v=parseFloat(document.getElementById('leagueAvg').value); if(!isNaN(v)&&v>0){ try{localStorage.setItem('impulse_league_avg',v);}catch(e){} } }  
+function updateThreshold(){ var v=parseFloat(document.getElementById('thresholdInput').value); if(!isNaN(v)&&v>0&&v<=100){ try{localStorage.setItem('impulse_threshold',v);}catch(e){} calcPreview(0); calcPreview(1); } }  
+function updateOdd(){ var v=parseFloat(document.getElementById('oddInput').value); if(!isNaN(v)&&v>0){ try{localStorage.setItem('impulse_odd',v);}catch(e){} } }  
+function updateAccuracy(){  
+    var matches=getMatches(), rated=[]; for(var i=0;i<matches.length;i++){if(matches[i].correct!==null)rated.push(matches[i]);}  
+    var wins=0; for(var j=0;j<rated.length;j++){if(rated[j].correct)wins++;}  
+    var acc=rated.length?Math.round(wins/rated.length*100):null;  
+    var el=document.getElementById('accNum');  
+    if(el){ el.textContent=acc!==null?acc+'%':'—'; el.className='acc-num '+(acc===null?'':acc>=60?'high':acc>=50?'medium':'low'); }  
+    document.getElementById('accSub').textContent=rated.length?wins+' из '+rated.length:'нет данных';  
+}  
+function updateDots(){  
+    var container=document.getElementById('pageDots');  
+    if(!container)return;  
+    var names=['input','history','stats','report','settings'];  
+    var active=document.querySelector('.tab-glass.active');  
+    var idx=Array.prototype.indexOf.call(document.querySelectorAll('.tab-glass'),active);  
+    var html='';  
+    for(var i=0;i<names.length;i++){ html+='<div class="dot '+(i===idx?'active':'')+'" onclick="switchTab(\''+names[i]+'\')" style="cursor:pointer;"></div>'; }  
+    container.innerHTML=html;  
+}  
+function saveInputData(){  
+    var data={}, inputs=document.querySelectorAll('.match-input, .match-input select');  
+    for(var i=0;i<inputs.length;i++){ var el=inputs[i]; var m=el.getAttribute('data-match'); var f=el.getAttribute('data-field'); if(m!==null&&f!==null){ if(!data[m])data[m]={}; data[m][f]=el.value; } }  
+    try{localStorage.setItem('impulse_input_data',JSON.stringify(data));}catch(e){}  
+}  
+function restoreInputData(){  
+    try{ var raw=localStorage.getItem('impulse_input_data'); if(!raw)return; var data=JSON.parse(raw); var inputs=document.querySelectorAll('.match-input, .match-input select'); for(var i=0;i<inputs.length;i++){ var el=inputs[i]; var m=el.getAttribute('data-match'); var f=el.getAttribute('data-field'); if(m!==null&&f!==null&&data[m]&&data[m][f]!==undefined){ el.value=data[m][f]; } } onLeagueChange(0); onLeagueChange(1); calcPreview(0); calcPreview(1); }catch(e){}  
+}  
+function exportFullJSON(){  
+    var data={matches:getMatches(), leagueAvg:parseFloat(localStorage.getItem('impulse_league_avg'))||95, threshold:getThreshold(), odd:getOdd(), theme:localStorage.getItem('impulse_theme'), formulaConfig:getFormulaConfig(), aiWeights:hybridAI.weights};  
+    var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});  
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='impulse_backup_'+new Date().toISOString().slice(0,10)+'.json'; a.click();  
+}  
+function importFullJSON(event){  
+    var file=event.target.files[0]; if(!file)return;  
+    var reader=new FileReader();  
+    reader.onload=function(e){ try{ var data=JSON.parse(e.target.result); if(data.matches&&Array.isArray(data.matches))setMatches(data.matches); if(data.leagueAvg&&!isNaN(data.leagueAvg)){ try{localStorage.setItem('impulse_league_avg',data.leagueAvg);}catch(e){} } if(data.threshold&&!isNaN(data.threshold)){ try{localStorage.setItem('impulse_threshold',data.threshold);}catch(e){} } if(data.odd&&!isNaN(data.odd)){ try{localStorage.setItem('impulse_odd',data.odd);}catch(e){} } if(data.theme)setTheme(data.theme); if(data.aiWeights){ hybridAI.weights=data.aiWeights; hybridAI.saveWeights(); } alert('✅ Бэкап восстановлен!'); location.reload(); }catch(err){ alert('❌ Ошибка: '+err.message); } };  
+    reader.readAsText(file);  
+}  
+  
+// ============================================================  
+// ИНИЦИАЛИЗАЦИЯ  
+// ============================================================  
+document.addEventListener('DOMContentLoaded',function(){  
+    document.addEventListener('input',function(e){ if(e.target.classList.contains('match-input')||e.target.classList.contains('q-inp'))saveInputData(); });  
+    document.addEventListener('change',function(e){ if(e.target.classList.contains('match-input')||e.target.classList.contains('inp-select'))saveInputData(); });  
+    var theme=localStorage.getItem('impulse_theme'); setTheme(theme||'dark');  
+    document.getElementById('leagueAvg').value=parseFloat(localStorage.getItem('impulse_league_avg'))||95;  
+    document.getElementById('thresholdInput').value=getThreshold();  
+    document.getElementById('oddInput').value=getOdd();  
+    restoreInputData();  
+    updateAccuracy();  
+    hybridAI.train();  
+    updateDots();  
+    var config=getFormulaConfig();  
+    console.log('🧠 ИМПУЛЬС AI v3.0 загружен!');  
+    console.log('📐 Активная формула:', config.formula);  
+    console.log('🎯 Порог:', getThreshold()+'%');  
+});  
+  
+window.switchTab=switchTab;  
+window.switchMatch=switchMatch;  
+window.onLeagueChange=onLeagueChange;  
+window.calcPreview=calcPreview;  
+window.runAIAnalysis=runAIAnalysis;  
+window.saveMatch=saveMatch;  
+window.renderHistory=renderHistory;  
+window.renderStats=renderStats;  
+window.setTheme=setTheme;  
+window.updateLeagueAvg=updateLeagueAvg;  
+window.updateThreshold=updateThreshold;  
+window.updateOdd=updateOdd;  
+window.exportFullJSON=exportFullJSON;  
+window.importFullJSON=importFullJSON;  
+window.autoDetectLeague=autoDetectLeague;  
+window.applyBestFormula=applyBestFormula;  
+window.generateDailyReport=generateDailyReport;  
+</script>  
+</body>  
+</html>  
